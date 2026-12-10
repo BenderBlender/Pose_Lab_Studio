@@ -1,0 +1,18 @@
+.rig-editor .re-hint{margin:0 0 10px}
+.rig-editor .re-symmetry{font-size:10px;color:#b7c0b5;display:flex;align-items:center;gap:5px;cursor:pointer}
+.re-row{margin:9px 0;font-size:10px}
+.re-row-head{display:flex;justify-content:space-between;align-items:baseline;margin-bottom:4px}
+.re-row-head output{font-size:10px;color:#b5cda4}
+.re-row-body{display:grid;grid-template-columns:54px 1fr 54px;gap:6px;align-items:center}
+.re-row input[type=number]{width:100%;padding:5px 4px;font-size:10px;background:#19221c;border:1px solid #465443;border-radius:5px;color:#dde3d8}
+.re-axis{color:var(--c);font-size:10px;font-weight:600}
+.re-bar{position:relative;height:8px;background:#19221c;border-radius:4px;border:1px solid #3a473e}
+.re-bar i{position:absolute;top:0;bottom:0;background:#8ea86c88;border-radius:4px}
+.re-bar b{position:absolute;top:-3px;width:2px;height:12px;background:#fff;margin-left:-1px}
+.re-cone{display:grid;grid-template-columns:auto 1fr;gap:8px;align-items:center}
+.re-cone output{grid-column:1/-1;font-size:10px;color:#b5cda4}
+.re-cone input[type=range]{margin:0}
+.re-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin-top:8px}
+.re-grid label{display:block;font-size:9px;color:#a4aea5}
+.re-grid input[type=range]{margin:4px 0 0}
+.re-grid input[type=number]{width:100%;margin-top:4px;padding:5px;font-size:10px;background:#19221c;border:1px solid #465443;border-radius:5px;color:#dde3d8}

@@ -1,0 +1,28 @@
+import {chromium}from '@playwright/test';import assert from 'node:assert/strict';import {writeFile}from 'node:fs/promises';
+const browser=await chromium.launch({channel:'chrome',headless:true,args:['--enable-webgl','--ignore-gpu-blocklist']});
+const page=await browser.newPage({viewport:{width:1500,height:1000},acceptDownloads:true});const errors=[];page.on('pageerror',e=>errors.push(e.message));
+const port=process.argv[2]??'5173';
+await page.goto(`http://127.0.0.1:${port}/`,{waitUntil:'networkidle'});await page.waitForFunction(()=>!!window.poseStudio);
+// The inspector is split into tabs; this scenario clicks controls from all of them.
+await page.addStyleTag({content:'[id^="inspector-page-"][hidden]{display:block!important}'});await page.waitForTimeout(300);
+const snapshot=await page.evaluate(()=>poseStudio.getPose());
+await page.selectOption('#model-variant','block');assert.deepEqual(await page.evaluate(()=>poseStudio.getPose()),snapshot);await page.screenshot({path:'artifacts/studio-block.png'});
+await page.selectOption('#model-variant','anatomical');assert.deepEqual(await page.evaluate(()=>poseStudio.getPose()),snapshot);await page.screenshot({path:'artifacts/studio-anatomical.png'});
+await page.locator('#reset').click();
+const xy=await page.evaluate(()=>{const p=poseStudio.view.project('handL'),r=poseStudio.view.renderer.domElement.getBoundingClientRect();return {x:p.x+r.x,y:p.y+r.y};});
+await page.mouse.move(xy.x,xy.y);await page.mouse.down();await page.mouse.move(xy.x-85,xy.y-110,{steps:30});await page.waitForTimeout(700);assert.equal((await page.evaluate(()=>poseStudio.getState())).dragging,true);await page.mouse.up();assert.equal((await page.evaluate(()=>poseStudio.getState())).dragging,false);assert.ok((await page.evaluate(()=>poseStudio.getState())).jointError<.07);
+await page.locator('#pin-selected').click();assert.ok((await page.evaluate(()=>poseStudio.getState())).pins.length===1);await page.locator('#undo').click();assert.equal((await page.evaluate(()=>poseStudio.getState())).pins.length,0);await page.locator('#redo').click();assert.equal((await page.evaluate(()=>poseStudio.getState())).pins.length,1);
+await page.locator('#save-slot').click();assert.equal(await page.locator('#saved-poses .pose-card').count(),1);
+await page.locator('#capture-key').click();await page.locator('[data-preset="reach"]').click();await page.locator('#capture-key').click();assert.equal(await page.evaluate(()=>poseStudio.project.keys.length),2);
+await page.locator('[data-mode="motion"]').click();await page.locator('#play-motion').click();await page.waitForTimeout(600);assert.ok(await page.evaluate(()=>poseStudio.motion.time>.1));await page.locator('#play-motion').click();
+await page.locator('[data-mode="pose"]').click();await page.selectOption('#stage','bench');await page.selectOption('#aspect','9:16');await page.selectOption('#export-pass','silhouette');
+const imageDownload=page.waitForEvent('download');await page.locator('#export-image').click();const d=await imageDownload;await d.saveAs('artifacts/export-silhouette.png');
+await page.selectOption('#export-pass','beauty');await page.selectOption('#aspect','16:9');
+const zipDownload=page.waitForEvent('download');await page.locator('#export-frames').click();const z=await zipDownload;await z.saveAs('artifacts/video-reference.zip');
+const sceneDownload=page.waitForEvent('download');await page.locator('#save-pose').click();const s=await sceneDownload;await s.saveAs('artifacts/test-scene.json');
+await page.locator('#reset').click();await page.locator('#file-input').setInputFiles('artifacts/test-scene.json');await page.waitForTimeout(300);assert.equal(await page.evaluate(()=>poseStudio.project.stage),'bench');
+await page.locator('[data-mode="physics"]').click();await page.waitForTimeout(1800);assert.ok((await page.evaluate(()=>poseStudio.getState())).jointError<.1);await page.locator('#pause').click();
+assert.deepEqual(errors,[]);console.log('PASS: variant pose preservation; mouse drag; pin; undo/redo; saved pose; authored keyframes; playback; silhouette; frame ZIP; scene round trip; ragdoll.');
+await writeFile('artifacts/browser-check.json',JSON.stringify({passed:true,errors,state:await page.evaluate(()=>poseStudio.getState())},null,2));
+await page.setViewportSize({width:390,height:844});await page.locator('[data-mode="pose"]').click();await page.screenshot({path:'artifacts/studio-mobile.png'});assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),true);
+await browser.close();

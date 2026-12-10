@@ -1,0 +1,137 @@
+{
+ "format": "pose-lab-ragdoll",
+ "version": 1,
+ "name": "Крылатое существо",
+ "nodes": [
+  {
+   "id": "pelvis",
+   "label": "Корпус",
+   "parent": null,
+   "p": [
+    0,
+    0.35,
+    0
+   ],
+   "r": 0.09,
+   "shape": "box",
+   "body": true,
+   "joint": "ball",
+   "limit": 60,
+   "hingeAxis": "x",
+   "hingeMin": -90,
+   "hingeMax": 90,
+   "sx": 1.3,
+   "sz": 1,
+   "color": ""
+  },
+  {
+   "id": "pivot1",
+   "label": "Основание крыла",
+   "parent": "pelvis",
+   "p": [
+    0.25,
+    0.45,
+    0
+   ],
+   "r": 0.0648,
+   "shape": "capsule",
+   "body": false,
+   "joint": "ball",
+   "limit": 60,
+   "hingeAxis": "x",
+   "hingeMin": -90,
+   "hingeMax": 90,
+   "sx": 1,
+   "sz": 1,
+   "color": "",
+   "empty": true,
+   "orientation": [
+    0,
+    0,
+    0.25881904510252074,
+    0.9659258262890683
+   ]
+  },
+  {
+   "id": "bone1",
+   "label": "Перо 1",
+   "parent": "pivot1",
+   "p": [
+    0.5554,
+    0.661,
+    -0.22
+   ],
+   "r": 0.046655999999999996,
+   "shape": "capsule",
+   "body": true,
+   "joint": "ball",
+   "limit": 60,
+   "hingeAxis": "x",
+   "hingeMin": -90,
+   "hingeMax": 90,
+   "sx": 1,
+   "sz": 1,
+   "color": "",
+   "orientation": [
+    0,
+    0,
+    0.25881904510252074,
+    0.9659258262890683
+   ]
+  },
+  {
+   "id": "bone2",
+   "label": "Перо 2",
+   "parent": "pivot1",
+   "p": [
+    0.5554,
+    0.661,
+    0
+   ],
+   "r": 0.046655999999999996,
+   "shape": "capsule",
+   "body": true,
+   "joint": "ball",
+   "limit": 60,
+   "hingeAxis": "x",
+   "hingeMin": -90,
+   "hingeMax": 90,
+   "sx": 1,
+   "sz": 1,
+   "color": "",
+   "orientation": [
+    0,
+    0,
+    0.25881904510252074,
+    0.9659258262890683
+   ]
+  },
+  {
+   "id": "bone3",
+   "label": "Перо 3",
+   "parent": "pivot1",
+   "p": [
+    0.5554,
+    0.661,
+    0.22
+   ],
+   "r": 0.046655999999999996,
+   "shape": "capsule",
+   "body": true,
+   "joint": "ball",
+   "limit": 60,
+   "hingeAxis": "x",
+   "hingeMin": -90,
+   "hingeMax": 90,
+   "sx": 1,
+   "sz": 1,
+   "color": "",
+   "orientation": [
+    0,
+    0,
+    0.25881904510252074,
+    0.9659258262890683
+   ]
+  }
+ ]
+}

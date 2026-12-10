@@ -1,0 +1,10 @@
+import { chromium } from '@playwright/test';
+const browser=await chromium.launch({channel:'chrome',headless:true});
+const page=await browser.newPage({viewport:{width:1500,height:1000}});
+await page.goto('https://app.ragdolldynamics.com/',{waitUntil:'domcontentloaded',timeout:60000});
+await page.waitForTimeout(10000);
+await page.mouse.click(1174,218);
+await page.waitForTimeout(7000);
+await page.screenshot({path:'artifacts/ragdoll-reference-open.png'});
+console.log(await page.locator('canvas').count());
+await browser.close();

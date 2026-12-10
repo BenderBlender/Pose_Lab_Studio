@@ -1,0 +1,16 @@
+# Inference subset of upstream b78c780; no training dataset or Blender needed.
+numpy==2.2.6
+torch-geometric==2.7.0
+torchdiffeq==0.2.5
+einops==0.8.2
+accelerate==1.14.0
+transformers==5.16.1
+sentencepiece==0.2.1
+huggingface_hub==1.29.0
+matplotlib==3.10.8
+imageio==2.37.3
+imageio-ffmpeg==0.6.0
+tyro==1.0.12
+rich==14.3.3
+loguru==0.7.3
+tqdm==4.67.3

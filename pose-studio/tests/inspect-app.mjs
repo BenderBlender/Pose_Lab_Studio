@@ -1,0 +1,10 @@
+import {chromium} from '@playwright/test';
+const browser=await chromium.launch({channel:'chrome',headless:true,args:['--enable-webgl','--ignore-gpu-blocklist']});
+const page=await browser.newPage({viewport:{width:1500,height:1000}});
+page.on('pageerror',e=>console.log('PAGEERROR',e.stack));
+page.on('console',m=>{if(m.type()==='error')console.log('CONSOLE',m.text())});
+await page.goto('http://127.0.0.1:5173/',{waitUntil:'networkidle'});
+await page.waitForTimeout(1500);
+console.log(await page.evaluate(()=>window.poseStudio?.getState()??document.getElementById('loading')?.textContent));
+await page.screenshot({path:'artifacts/studio-initial.png'});
+await browser.close();

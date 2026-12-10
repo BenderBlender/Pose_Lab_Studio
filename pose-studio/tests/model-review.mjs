@@ -1,0 +1,9 @@
+import {chromium}from '@playwright/test';
+const browser=await chromium.launch({channel:'chrome',headless:true,args:['--enable-webgl','--ignore-gpu-blocklist']});const page=await browser.newPage({viewport:{width:2560,height:1440},deviceScaleFactor:1});
+await page.goto('http://127.0.0.1:5173/',{waitUntil:'networkidle'});await page.waitForFunction(()=>!!window.poseStudio);
+await page.evaluate(()=>{document.querySelector('header').hidden=true;document.querySelector('footer').hidden=true;document.querySelector('aside').hidden=true;document.querySelector('main').style.cssText='display:block;height:100vh';document.querySelector('#viewport').style.cssText='width:100vw;height:100vh';for(const c of ['.scene-label','.tools','.viewport-top','.axis-label','.bottom-hint','#selected-label','.assistant-panel','.assistant-launcher','.annotation-tools']){const el=document.querySelector(c);if(el)el.hidden=true;}poseStudio.view.grid.visible=false;poseStudio.view.renderer.setPixelRatio(1);});
+for(const variant of ['block','anatomical'])for(const camera of ['front','side','back','three-quarter','bent','neck','waist']){
+ await page.evaluate(({variant,camera})=>{const{rig,view}=poseStudio;rig.setPreset(['bent','neck','waist'].includes(camera)?'dancer':'neutral');view.setVariant(variant);view.sync();view.controls.target.set(0,1.02,0);view.camera.position.set(...({front:[0,1.05,4.4],side:[4.4,1.05,0],back:[0,1.05,-4.4],'three-quarter':[2.3,1.45,4.1],bent:[2.3,1.6,4.3],neck:[1,1.75,2],waist:[1,1.25,2]}[camera]));if(camera==='neck')view.controls.target.copy(rig.parts.get('chest').body.translation()).add({x:0,y:.13,z:0});if(camera==='waist')view.controls.target.copy(rig.parts.get('spine').body.translation());view.controls.update();},{variant,camera});
+ await page.waitForTimeout(200);await page.locator('#viewport').screenshot({path:`artifacts/review-${variant}-${camera}-2560.png`});
+}
+console.log('Rendered 14 geometry views at 2560 × 1440.');await browser.close();
